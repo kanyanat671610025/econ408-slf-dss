@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLF Repayment Burden DSS (Synthetic Data Only) — Econ408</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #14365d;
+      --primary-light: #1e4f86;
+      --accent: #d97706;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --warn-bg: #fffbeb;
+      --border: #dce3ec;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --shadow: 0 2px 10px rgba(20, 54, 93, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Sarabun", "Noto Sans Thai", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f2947 0%, #1d4ed8 100%);
+      color: #fff;
+      padding: 20px 16px;
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    .badge.warn {
+      background: #b91c1c;
+      border-color: #fca5a5;
+    }
+    h1 {
+      margin: 4px 0 6px;
+      font-size: 24px;
+      line-height: 1.3;
+    }
+    header p {
+      margin: 0;
+      font-size: 14px;
+      opacity: 0.92;
+    }
+    .synthetic-banner {
+      background: var(--danger-bg);
+      border-bottom: 2px solid #f87171;
+      color: var(--danger);
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+    .grid-main {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .card h3 {
+      margin: 14px 0 8px;
+      font-size: 14px;
+      color: var(--primary);
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    select, input[type="number"], input[type="range"] {
+      width: 100%;
+      font-size: 14px;
+    }
+    select, input[type="number"] {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+    .range-val {
+      float: right;
+      font-weight: 700;
+      color: var(--primary-light);
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-secondary { background: #e5e7eb; color: #1f2937; }
+    .btn-secondary:hover { background: #d1d5db; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 700px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: #4b5563;
+      margin-top: 2px;
+    }
+    .kpi.good .kpi-value { color: var(--ok); }
+    .kpi.bad .kpi-value { color: var(--danger); }
+
+    .status-box {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      background: var(--warn-bg);
+      color: #92400e;
+    }
+    .status-box.ok {
+      background: var(--ok-bg);
+      border-color: #86efac;
+      color: #166534;
+    }
+    .status-box.fail {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 8px 0 12px;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th {
+      background: #eef2f7;
+      color: var(--primary);
+      font-weight: 700;
+    }
+    tr:hover td { background: #f8fafc; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill.pass { background: #dcfce7; color: #166534; }
+    .pill.fail { background: #fee2e2; color: #991b1b; }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 750px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+    .note-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: #374151;
+    }
+    .note-list li { margin-bottom: 4px; }
+    .error-msg {
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 6px;
+      display: none;
+    }
+    footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+      margin-top: 24px;
+    }
+    .legend-inline {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: #374151;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="badge-row">
+      <span class="badge">Chiang Mai University · ECON408</span>
+      <span class="badge">Assignment 4.2 · Interactive DSS</span>
+      <span class="badge warn">SYNTHETIC DATA ONLY</span>
+    </div>
+    <h1>ระบบสนับสนุนการตัดสินใจ: เปรียบเทียบภาระหนี้ กยศ. (แผน ก vs แผน ข)</h1>
+    <p>What-if Simulator &amp; Stress-Test Lab สำหรับทดลองปรับเกณฑ์การชำระหนี้และดูผลกระทบต่อภาระการชำระหนี้ต่อรายได้ (RB)</p>
+  </div>
+</header>
+
+<div class="synthetic-banner">
+  ⚠ คำเตือน: ข้อมูลและผลจำลองทั้งหมดในเว็บไซต์นี้มาจากข้อมูลสังเคราะห์ (Synthetic Data Only) เพื่อการศึกษาและทดสอบระเบียบวิธีวิจัย ไม่ใช่ข้อมูลจริงของผู้กู้ กยศ. และไม่สามารถใช้ยืนยันข้อเท็จจริงในโลกจริงได้
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2>คำแนะนำการใช้งาน (Quick Guide)</h2>
+    <p style="margin:0; font-size:13.5px;">
+      เลือก <strong>สถานการณ์ข้อมูล (S1, S1N, S2, S3)</strong>, <strong>รูปแบบแผน ข</strong> (TICAL หรือ ILLUSTRATIVE) และปรับค่าพารามิเตอร์ทางซ้าย จากนั้นกด <strong>Run Simulation</strong> เพื่อดูการเปลี่ยนแปลงของ <strong>RB (Repayment Burden = ยอดชำระต่อปี ÷ รายได้ต่อปี)</strong> สัดส่วนผู้ที่เกินเกณฑ์อ้างอิง และผลกระทบแยกตามกลุ่มรายได้
+    </p>
+  </div>
+
+  <div class="grid-main">
+    <!-- Left: Input Panel -->
+    <div>
+      <div class="card">
+        <h2>แผงควบคุมการจำลอง (Input Panel)</h2>
+
+        <div class="form-group">
+          <label for="scenario">สถานการณ์ข้อมูลสังเคราะห์ (Scenario)</label>
+          <select id="scenario">
+            <option value="S2" selected>S2: Realistic (สมจริง, n = 280 หลังทำความสะอาด)</option>
+            <option value="S1">S1: Ideal (อุดมคติ, n = 300)</option>
+            <option value="S1N">S1N: Null (ไร้ผล — ทดสอบ Type I Error, n = 300)</option>
+            <option value="S3">S3: Adverse (ข้อมูลคลาดเคลื่อน/มี Outlier)</option>
+          </select>
+          <div class="hint">S2 และ S3 ใช้ทดสอบความไวของวิธีวิจัยต่อคุณภาพข้อมูล</div>
+        </div>
+
+        <div class="form-group">
+          <label for="planB">รูปแบบแผน ข (ชำระตามรายได้ — ICL)</label>
+          <select id="planB">
+            <option value="TICAL" selected>TICAL (เริ่มจ่าย 192,000 บาท/ปี: 0% / 5% / 8% / 12%)</option>
+            <option value="ILLUSTRATIVE">ILLUSTRATIVE (เริ่มจ่าย 100,000 บาท/ปี: 0% / 3%–6%)</option>
+          </select>
+          <div class="hint">อิงตัวอย่างพารามิเตอร์ Chapman &amp; Lounkaew (2010, Table 1)</div>
+        </div>
+
+        <div class="form-group">
+          <label for="thresholdC">เกณฑ์อ้างอิงภาระหนี้สูง (c) <span class="range-val" id="thresholdCVal">10%</span></label>
+          <input type="range" id="thresholdC" min="5" max="25" step="1" value="10" />
+          <div class="hint">วรรณกรรมนิยมดู 8–12% (ไทย) และ 18% (สหรัฐ)</div>
+        </div>
+
+        <div class="form-group">
+          <label for="rateA">อัตราดอกเบี้ยแผน ก (ต่อปี) <span class="range-val" id="rateAVal">1.0%</span></label>
+          <input type="range" id="rateA" min="0" max="5" step="0.5" value="1" />
+          <div class="hint">ค่าตั้งต้นตามกรอบ กยศ. ปัจจุบัน: 1.0% ต่อปี</div>
+        </div>
+
+        <div class="form-group">
+          <label for="yearsA">ระยะเวลาผ่อนแผน ก (ปี) <span class="range-val" id="yearsAVal">15 ปี</span></label>
+          <input type="range" id="yearsA" min="5" max="25" step="1" value="15" />
+          <div class="hint">ค่าตั้งต้น: 15 ปี (สมการผ่อนเท่ากันรายงวด PMT)</div>
+        </div>
+
+        <div class="form-group">
+          <label for="seed">Random Seed (สำหรับการรันซ้ำ)</label>
+          <input type="number" id="seed" value="20261218" min="1" step="1" />
+          <div class="hint">ค่าฐานงานวิจัย: 20261218</div>
+        </div>
+
+        <div id="inputError" class="error-msg">กรุณากรอกค่าพารามิเตอร์ให้ถูกต้อง (Seed ต้องเป็นจำนวนเต็มบวก)</div>
+
+        <div class="btn-row">
+          <button class="btn-primary" id="btnRun">Run Simulation</button>
+          <button class="btn-secondary" id="btnReset">Reset to Default</button>
+        </div>
+      </div>
+
+      <!-- Individual Persona Quick Calculator -->
+      <div class="card">
+        <h2>ทดลองคำนวณรายกรณี (Persona Check)</h2>
+        <div class="form-group">
+          <label for="pLoan">ยอดกู้สะสมจำลอง (บาท)</label>
+          <input type="number" id="pLoan" value="200000" min="10000" max="2000000" step="10000" />
+        </div>
+        <div class="form-group">
+          <label for="pIncome">รายได้ต่อปีจำลอง (บาท)</label>
+          <input type="number" id="pIncome" value="180000" min="12000" max="3000000" step="10000" />
+        </div>
+        <div id="personaResult" style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px; font-size:13px;">
+          กำลังคำนวณ...
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Results Dashboard -->
+    <div>
+      <div class="card">
+        <h2>ผลลัพธ์หลัก (Results Dashboard) — <span id="activeTitle">S2 · TICAL</span></h2>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">RB เฉลี่ย แผน ก</div>
+            <div class="kpi-value" id="kpiRBA">-</div>
+            <div class="kpi-sub">ชำระตามเวลา</div>
+          </div>
+          <div class="kpi good">
+            <div class="kpi-label">RB เฉลี่ย แผน ข</div>
+            <div class="kpi-value" id="kpiRBB">-</div>
+            <div class="kpi-sub" id="kpiPlanLabel">TICAL</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">ส่วนต่าง (ΔRB)</div>
+            <div class="kpi-value" id="kpiDelta">-</div>
+            <div class="kpi-sub">จุดร้อยละ (pp)</div>
+          </div>
+          <div class="kpi bad">
+            <div class="kpi-label">ผู้เกินเกณฑ์ c (แผน ก)</div>
+            <div class="kpi-value" id="kpiShareA">-</div>
+            <div class="kpi-sub" id="kpiShareBSub">แผน ข: -</div>
+          </div>
+        </div>
+
+        <div id="scenarioAlert" class="status-box">
+          -
+        </div>
+
+        <h3>กราฟที่ 1: เปรียบเทียบ RB เฉลี่ย (%) แยกตามกลุ่มรายได้ (แผน ก vs แผน ข)</h3>
+        <div class="legend-inline">
+          <span><span class="legend-dot" style="background:#1e3a8a;"></span>แผน ก (ชำระตามเวลา)</span>
+          <span><span class="legend-dot" style="background:#0f766e;"></span>แผน ข (ชำระตามรายได้)</span>
+          <span><span class="legend-dot" style="background:#dc2626;"></span>เกณฑ์อ้างอิง c</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="barChart" width="720" height="270"></canvas>
+        </div>
+
+        <h3>ตารางเปรียบเทียบตามกลุ่มรายได้และเส้นทางการศึกษา (n = <span id="nUsed">-</span>)</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>กลุ่ม</th>
+                <th>n</th>
+                <th>RB แผน ก (%)</th>
+                <th>RB แผน ข (%)</th>
+                <th>ΔRB (pp)</th>
+                <th>สัดส่วนภาระเพิ่ม (%)</th>
+              </tr>
+            </thead>
+            <tbody id="groupTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>ผลการตรวจสอบความน่าเชื่อถือ (Validation Snapshot — Assignment 4.1)</h2>
+        <div class="two-col">
+          <div>
+            <p style="font-size:13px; margin-top:0;">
+              คะแนนเฉลี่ยจากเกณฑ์ C1–C13 ที่ตั้งไว้ล่วงหน้า: <strong>8.70 / 10</strong> <span class="pill pass">PASS</span> (ไม่มี Critical Failure)
+            </p>
+            <ul class="note-list">
+              <li><strong>C1–C6 (สูตรและทำซ้ำได้):</strong> <span class="pill pass">PASS</span></li>
+              <li><strong>C7–C8 (Bias &amp; HC3 Coverage, S1/S2):</strong> <span class="pill pass">PASS</span></li>
+              <li><strong>C9 (Share_c, S2 เฉพาะเซลล์ T10):</strong> <span class="pill fail">FAIL</span> (ค่าจริงใกล้ 0)</li>
+              <li><strong>C10 (S1N Type I error = 3.4%):</strong> <span class="pill pass">PASS</span></li>
+              <li><strong>C11 (BP/Cook diagnostics, S2/S3):</strong> <span class="pill fail">FAIL</span></li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="margin-top:0;">ข้อจำกัดที่ต้องทราบก่อนนำไปตีความ</h3>
+            <ul class="note-list">
+              <li><strong>ข้อมูลสังเคราะห์:</strong> ใช้ทดสอบกลไกและระเบียบวิธีเท่านั้น ไม่ใช่ข้อมูลจริงของผู้กู้ กยศ.</li>
+              <li><strong>ไม่ใช่ผลเชิงสาเหตุ:</strong> ความสัมพันธ์ระหว่างเส้นทางการศึกษากับหนี้/รายได้อาจมีตัวแปรที่สังเกตไม่ได้</li>
+              <li><strong>ไม่รวมต้นทุนรัฐ:</strong> แผน ข ลดภาระผู้กู้รายได้ต่ำได้ แต่ไม่ได้คำนวณเงินอุดหนุนหรือค่าใช้จ่ายการเก็บหนี้</li>
+              <li><strong>พารามิเตอร์ปี 2549:</strong> ตาราง TICAL และ ILLUSTRATIVE อ้างอิงระดับราคาปี 2549 จากงานศึกษาเดิม</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  พัฒนาโดย: <strong>กัญญานัฐ เทพหาญ (671610025)</strong> · วิชา ECON408 (751408) คณะเศรษฐศาสตร์ มหาวิทยาลัยเชียงใหม่ · ภาคเรียนที่ 1 ปีการศึกษา 2569<br />
+  อ้างอิงแนวคิด: Chapman &amp; Lounkaew (2010), Chapman et al. (2010), Dearden (2019) · <strong>SYNTHETIC DATA ONLY</strong>
+</footer>
+
+<script>
+  // Deterministic PRNG (Mulberry32)
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function randNormal(rng) {
+    let u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+
+  // Annual PMT calculation (Plan A)
+  function calcPMT(loan, annualRate, years) {
+    if (years <= 0) return loan;
+    if (annualRate === 0) return loan / years;
+    return loan * annualRate / (1 - Math.pow(1 + annualRate, -years));
+  }
+
+  // Plan B rate lookup (Chapman & Lounkaew, 2010, Table 1)
+  function calcPlanBRate(income, plan) {
+    if (income <= 0 || isNaN(income)) return NaN;
+    if (plan === "TICAL") {
+      if (income < 192000) return 0.0;
+      if (income <= 360000) return 0.05;
+      if (income <= 840000) return 0.08;
+      return 0.12;
+    } else {
+      if (income < 100000) return 0.0;
+      if (income <= 110000) return 0.03;
+      if (income <= 120000) return 0.04;
+      if (income <= 130000) return 0.05;
+      return 0.06;
+    }
+  }
+
+  // Generate synthetic cohort aligned with S1 / S1N / S2 / S3 structure
+  function generateCohort(scenario, seed) {
+    const rng = mulberry32(seed);
+    const nBase = 300;
+    const rows = [];
+
+    for (let i = 0; i < nBase; i++) {
+      // Education route: 0 on-time (~60%), 1 late (~27%), 2 change (~13%)
+      const u = rng();
+      let route = 0;
+      if (u >= 0.60 && u < 0.87) route = 1;
+      else if (u >= 0.87) route = 2;
+
+      const late = route === 1 ? 1 : 0;
+      const change = route === 2 ? 1 : 0;
+
+      // Missing income mechanism in S2 / S3 (~5-7% dropped)
+      if ((scenario === "S2" && rng() < 0.065) || (scenario === "S3" && rng() < 0.09)) {
+        continue;
+      }
+
+      // Base loan and income (synthetic, anchored to Thai graduate ranges)
+      let loan = 185000 + randNormal(rng) * 32000;
+      let income = 235000 + randNormal(rng) * 65000;
+
+      if (scenario === "S1") {
+        loan += 75000 * late + 31000 * change;
+        income += -12000 * late - 19000 * change;
+      } else if (scenario === "S1N") {
+        // Null: route has no true effect
+        loan += randNormal(rng) * 8000;
+        income += randNormal(rng) * 10000;
+      } else if (scenario === "S2") {
+        loan += 85000 * late + 31000 * change + randNormal(rng) * 20000;
+        income += -11000 * late - 18000 * change + randNormal(rng) * 28000;
+      } else if (scenario === "S3") {
+        // Adverse: noisier + occasional outliers
+        loan += 137000 * late + 40000 * change + randNormal(rng) * 35000;
+        income += -23000 * late - 29000 * change + randNormal(rng) * 42000;
+        if (rng() < 0.04) loan *= 1.85;
+        if (rng() < 0.05) income *= 0.45;
+      }
+
+      loan = Math.max(40000, loan);
+      income = Math.max(60000, income);
+
+      rows.push({ route, loan, income });
+    }
+
+    // Split into income tertiles (Low / Mid / High)
+    const sortedInc = rows.map(r => r.income).sort((a, b) => a - b);
+    const q1 = sortedInc[Math.floor(sortedInc.length / 3)];
+    const q2 = sortedInc[Math.floor((2 * sortedInc.length) / 3)];
+    rows.forEach(r => {
+      if (r.income <= q1) r.incGroup = "Income_Low";
+      else if (r.income <= q2) r.incGroup = "Income_Mid";
+      else r.incGroup = "Income_High";
+    });
+
+    return rows;
+  }
+
+  function summarizeGroup(rows, cRatio) {
+    const n = rows.length;
+    if (n === 0) return { n: 0, meanA: 0, meanB: 0, delta: 0, shareA: 0, shareB: 0, worseOff: 0 };
+    let sumA = 0, sumB = 0, cntA = 0, cntB = 0, cntWorse = 0;
+    for (const r of rows) {
+      sumA += r.rbA;
+      sumB += r.rbB;
+      if (r.rbA > cRatio) cntA++;
+      if (r.rbB > cRatio) cntB++;
+      if (r.rbB > r.rbA) cntWorse++;
+    }
+    const meanA = (sumA / n) * 100;
+    const meanB = (sumB / n) * 100;
+    return {
+      n,
+      meanA,
+      meanB,
+      delta: meanB - meanA,
+      shareA: (cntA / n) * 100,
+      shareB: (cntB / n) * 100,
+      worseOff: (cntWorse / n) * 100
+    };
+  }
+
+  function drawBarChart(groups, thresholdPct) {
+    const canvas = document.getElementById("barChart");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const padL = 50, padR = 20, padT = 22, padB = 46;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    let maxVal = thresholdPct + 3;
+    groups.forEach(g => {
+      maxVal = Math.max(maxVal, g.stats.meanA, g.stats.meanB);
+    });
+    maxVal = Math.ceil(maxVal / 5) * 5;
+    if (maxVal < 15) maxVal = 15;
+
+    // Grid lines
+    ctx.strokeStyle = "#e5e7eb";
+    ctx.fillStyle = "#6b7280";
+    ctx.font = "11px sans-serif";
+    ctx.textAlign = "right";
+    const steps = 5;
+    for (let i = 0; i <= steps; i++) {
+      const val = (maxVal / steps) * i;
+      const y = padT + plotH - (val / maxVal) * plotH;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(W - padR, y);
+      ctx.stroke();
+      ctx.fillText(val.toFixed(0) + "%", padL - 8, y + 4);
+    }
+
+    // Bars
+    const slotW = plotW / groups.length;
+    const barW = Math.min(34, slotW * 0.28);
+
+    groups.forEach((g, idx) => {
+      const cx = padL + slotW * idx + slotW / 2;
+
+      const hA = (g.stats.meanA / maxVal) * plotH;
+      const hB = (g.stats.meanB / maxVal) * plotH;
+
+      // Plan A bar
+      ctx.fillStyle = "#1e3a8a";
+      ctx.fillRect(cx - barW - 3, padT + plotH - hA, barW, hA);
+
+      // Plan B bar
+      ctx.fillStyle = "#0f766e";
+      ctx.fillRect(cx + 3, padT + plotH - hB, barW, hB);
+
+      // Value labels
+      ctx.fillStyle = "#1f2937";
+      ctx.textAlign = "center";
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText(g.stats.meanA.toFixed(1) + "%", cx - barW / 2 - 3, padT + plotH - hA - 5);
+      ctx.fillText(g.stats.meanB.toFixed(1) + "%", cx + barW / 2 + 3, padT + plotH - hB - 5);
+
+      // X-axis label
+      ctx.font = "12px sans-serif";
+      ctx.fillStyle = "#374151";
+      ctx.fillText(g.label, cx, padT + plotH + 22);
+    });
+
+    // Threshold line c
+    const ty = padT + plotH - (thresholdPct / maxVal) * plotH;
+    ctx.save();
+    ctx.strokeStyle = "#dc2626";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(padL, ty);
+    ctx.lineTo(W - padR, ty);
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#dc2626";
+    ctx.textAlign = "left";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText("เกณฑ์ c = " + thresholdPct + "%", padL + 6, ty - 5);
+  }
+
+  function updatePersona() {
+    const loan = parseFloat(document.getElementById("pLoan").value);
+    const inc = parseFloat(document.getElementById("pIncome").value);
+    const rateA = parseFloat(document.getElementById("rateA").value) / 100;
+    const yearsA = parseInt(document.getElementById("yearsA").value, 10);
+    const planB = document.getElementById("planB").value;
+    const cPct = parseFloat(document.getElementById("thresholdC").value);
+
+    const out = document.getElementById("personaResult");
+    if (isNaN(loan) || isNaN(inc) || loan <= 0 || inc <= 0) {
+      out.innerHTML = "<span style='color:#b91c1c;'>กรุณากรอกยอดกู้และรายได้ให้มากกว่า 0</span>";
+      return;
+    }
+
+    const pmtA = calcPMT(loan, rateA, yearsA);
+    const rbA = (pmtA / inc) * 100;
+    const rbB = calcPlanBRate(inc, planB) * 100;
+    const pmtB = (rbB / 100) * inc;
+    const delta = rbB - rbA;
+    const badgeA = rbA > cPct ? `<span class="pill fail">เกินเกณฑ์ ${cPct}%</span>` : `<span class="pill pass">ไม่เกินเกณฑ์</span>`;
+
+    out.innerHTML = `
+      <div><strong>แผน ก:</strong> จ่าย ~${pmtA.toLocaleString("th-TH", {maximumFractionDigits:0})} บาท/ปี → RB = <strong>${rbA.toFixed(2)}%</strong> ${badgeA}</div>
+      <div><strong>แผน ข (${planB}):</strong> จ่าย ~${pmtB.toLocaleString("th-TH", {maximumFractionDigits:0})} บาท/ปี → RB = <strong>${rbB.toFixed(2)}%</strong></div>
+      <div style="margin-top:4px; color:${delta <= 0 ? '#15803d' : '#b91c1c'};"><strong>ส่วนต่าง (แผน ข − แผน ก):</strong> ${delta >= 0 ? "+" : ""}${delta.toFixed(2)} จุดร้อยละ (pp)</div>
+    `;
+  }
+
+  function runSimulation() {
+    const scenario = document.getElementById("scenario").value;
+    const planB = document.getElementById("planB").value;
+    const thresholdPct = parseFloat(document.getElementById("thresholdC").value);
+    const ratePct = parseFloat(document.getElementById("rateA").value);
+    const yearsA = parseInt(document.getElementById("yearsA").value, 10);
+    const seed = parseInt(document.getElementById("seed").value, 10);
+
+    document.getElementById("thresholdCVal").textContent = thresholdPct + "%";
+    document.getElementById("rateAVal").textContent = ratePct.toFixed(1) + "%";
+    document.getElementById("yearsAVal").textContent = yearsA + " ปี";
+
+    const errEl = document.getElementById("inputError");
+    if (isNaN(seed) || seed < 1) {
+      errEl.style.display = "block";
+      return;
+    }
+    errEl.style.display = "none";
+
+    const rateA = ratePct / 100;
+    const cRatio = thresholdPct / 100;
+    const rows = generateCohort(scenario, seed);
+
+    rows.forEach(r => {
+      const pmtA = calcPMT(r.loan, rateA, yearsA);
+      r.rbA = pmtA / r.income;
+      r.rbB = calcPlanBRate(r.income, planB);
+    });
+
+    const allStats = summarizeGroup(rows, cRatio);
+    document.getElementById("activeTitle").textContent = `${scenario} · ${planB}`;
+    document.getElementById("kpiRBA").textContent = allStats.meanA.toFixed(2) + "%";
+    document.getElementById("kpiRBB").textContent = allStats.meanB.toFixed(2) + "%";
+    document.getElementById("kpiPlanLabel").textContent = planB;
+    document.getElementById("kpiDelta").textContent = (allStats.delta >= 0 ? "+" : "") + allStats.delta.toFixed(2) + " pp";
+    document.getElementById("kpiShareA").textContent = allStats.shareA.toFixed(1) + "%";
+    document.getElementById("kpiShareBSub").textContent = `แผน ข: ${allStats.shareB.toFixed(1)}%`;
+    document.getElementById("nUsed").textContent = allStats.n;
+
+    const alertBox = document.getElementById("scenarioAlert");
+    if (scenario === "S1") {
+      alertBox.className = "status-box ok";
+      alertBox.innerHTML = "<strong>สถานการณ์ S1 (อุดมคติ):</strong> ไม่มีข้อมูลหายหรือค่าผิดปกติ ใช้ยืนยันความถูกต้องของสูตรและเปรียบเทียบทิศทางพื้นฐาน (Synthetic Data)";
+    } else if (scenario === "S1N") {
+      alertBox.className = "status-box ok";
+      alertBox.innerHTML = "<strong>สถานการณ์ S1N (ไร้ผล):</strong> ตั้งใจไม่ให้เส้นทางการศึกษามีผลจริง เพื่อทดสอบอัตราปฏิเสธผิด (Type I Error ในงาน 4.1 = 3.4%)";
+    } else if (scenario === "S2") {
+      alertBox.className = "status-box";
+      alertBox.innerHTML = "<strong>สถานการณ์ S2 (สมจริง):</strong> มีการหายของรายได้บางส่วน (~6.5%) สังเกตว่าค่าเฉลี่ยอาจซ่อนความเดือดร้อนของกลุ่มรายได้ต่ำและผู้จบล่าช้า";
+    } else {
+      alertBox.className = "status-box fail";
+      alertBox.innerHTML = "<strong>สถานการณ์ S3 (ข้อมูลคลาดเคลื่อนสูง):</strong> มีสัญญาณรบกวนและค่าผิดปกติ (Outliers) — ในงาน 4.1 พบว่า Share_c เอนเอียงสูงขึ้น (+3.8 pp สำหรับ A10) ควรระวังการตีความ!";
+    }
+
+    const groupDefs = [
+      { label: "ทั้งหมด (All)", data: rows },
+      { label: "รายได้ต่ำ", data: rows.filter(r => r.incGroup === "Income_Low") },
+      { label: "รายได้กลาง", data: rows.filter(r => r.incGroup === "Income_Mid") },
+      { label: "รายได้สูง", data: rows.filter(r => r.incGroup === "Income_High") },
+      { label: "จบตามกำหนด (R0)", data: rows.filter(r => r.route === 0) },
+      { label: "จบล่าช้า (R1)", data: rows.filter(r => r.route === 1) },
+      { label: "เปลี่ยนเส้นทาง (R2)", data: rows.filter(r => r.route === 2) }
+    ];
+
+    const tbody = document.getElementById("groupTableBody");
+    tbody.innerHTML = "";
+    groupDefs.forEach(g => {
+      const s = summarizeGroup(g.data, cRatio);
+      const tr = document.createElement("tr");
+      const dColor = s.delta <= 0 ? "#15803d" : "#b91c1c";
+      tr.innerHTML = `
+        <td><strong>${g.label}</strong></td>
+        <td>${s.n}</td>
+        <td>${s.meanA.toFixed(2)}%</td>
+        <td>${s.meanB.toFixed(2)}%</td>
+        <td style="color:${dColor}; font-weight:700;">${s.delta >= 0 ? "+" : ""}${s.delta.toFixed(2)}</td>
+        <td>${s.worseOff.toFixed(1)}%</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const chartGroups = [
+      { label: "รายได้ต่ำ", stats: summarizeGroup(rows.filter(r => r.incGroup === "Income_Low"), cRatio) },
+      { label: "รายได้กลาง", stats: summarizeGroup(rows.filter(r => r.incGroup === "Income_Mid"), cRatio) },
+      { label: "รายได้สูง", stats: summarizeGroup(rows.filter(r => r.incGroup === "Income_High"), cRatio) },
+      { label: "จบตามกำหนด", stats: summarizeGroup(rows.filter(r => r.route === 0), cRatio) },
+      { label: "จบล่าช้า", stats: summarizeGroup(rows.filter(r => r.route === 1), cRatio) }
+    ];
+    drawBarChart(chartGroups, thresholdPct);
+    updatePersona();
+  }
+
+  function resetDefaults() {
+    document.getElementById("scenario").value = "S2";
+    document.getElementById("planB").value = "TICAL";
+    document.getElementById("thresholdC").value = "10";
+    document.getElementById("rateA").value = "1";
+    document.getElementById("yearsA").value = "15";
+    document.getElementById("seed").value = "20261218";
+    document.getElementById("pLoan").value = "200000";
+    document.getElementById("pIncome").value = "180000";
+    runSimulation();
+  }
+
+  // Event listeners
+  document.getElementById("btnRun").addEventListener("click", runSimulation);
+  document.getElementById("btnReset").addEventListener("click", resetDefaults);
+  ["scenario", "planB", "thresholdC", "rateA", "yearsA"].forEach(id => {
+    document.getElementById(id).addEventListener("input", runSimulation);
+  });
+  ["pLoan", "pIncome"].forEach(id => {
+    document.getElementById(id).addEventListener("input", updatePersona);
+  });
+
+  // Initial run
+  runSimulation();
+</script>
+</body>
+</html>
